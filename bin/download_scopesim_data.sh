@@ -18,7 +18,8 @@ fi
 
 # deletes the temp directory
 function cleanup {
-  rm -r "${DIR_WORK}"
+  # Need -f because git objects are write-protected, so rm would ask for each.
+  rm -rf "${DIR_WORK}"
   echo "Deleted temp working directory ${DIR_WORK}"
 }
 
@@ -26,26 +27,9 @@ function cleanup {
 trap cleanup EXIT
 
 
-if [[ $# -gt 1 ]]; then
-  echo "Usage: $0 [data directory]"
-  exit 2
-fi
-
-if [[ $# -lt 2 ]]; then
-  DIR_DATA=$(python -c "from scopesim_data import cache_dir; print(cache_dir)")
-  # DIR_DATA_SKYCALC=$(python -c "from scopesim_data import dir_cache_skycalc; print(dir_cache_skycalc)")
-else
-  DIR_DATA=$1
-  # DIR_DATA_SKYCALC="${DIR_DATA}/skycalc_ipy"
-fi
-
-
-# Get the right directories.
-mkdir -p "${DIR_WORK}"
-mkdir -p "${DIR_DATA}"
-# mkdir -p "${DIR_DATA_SKYCALC}"
-
-# export SKYCALC_IPY_CACHE_DIR="${DIR_DATA_SKYCALC}"
+# Make astar-utils (and thus skycalc_ipy and speXtra) store any downloads in the
+# data directory of the scopesim_data package, which is installed in editable
+# mode below, so new files end up in this repository.
 export SCOPESIM_DATA_CI_FLAG=1
 
 # Create the environment.
