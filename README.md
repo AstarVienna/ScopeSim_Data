@@ -17,6 +17,7 @@ that is downloaded by tests or notebooks from
 * `skycalc_ipy`
 * `AnisoCADO`
 * `ScopeSim_Templates`
+* `scopesim-targets`
 * `irdb`
 
 ## Usage

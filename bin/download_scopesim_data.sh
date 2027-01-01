@@ -59,30 +59,40 @@ pushd "${DIR_WORK}"
 # All poetry files are updated with `poetry update` to ensure we test the latest
 # versions of our dependencies.
 
+git clone https://github.com/AstarVienna/astar-utils.git
 git clone https://github.com/AstarVienna/Pyckles.git
 git clone https://github.com/AstarVienna/speXtra.git
 git clone https://github.com/AstarVienna/ScopeSim.git
 git clone https://github.com/AstarVienna/skycalc_ipy.git
 git clone https://github.com/AstarVienna/AnisoCADO.git
 git clone https://github.com/AstarVienna/ScopeSim_Templates.git
+git clone https://github.com/AstarVienna/scopesim-targets.git
 git clone https://github.com/AstarVienna/irdb.git
 
-# These need to be in descending order to avoid overwriting
-# a dev install with a released version.
+# These need to be in descending order (dependents before their dependencies)
+# to avoid overwriting a dev install with a released version. In particular,
+# scopesim-targets must come before ScopeSim and speXtra, and astar-utils must
+# come last, because almost everything else depends on it.
 pushd irdb
 # irdb doesn't use poetry yet
 pip install -r requirements.github_actions.txt
 popd
 
+pip install -e scopesim-targets
 pip install -e ScopeSim_Templates
 pip install -e ScopeSim
 pip install -e speXtra
 pip install -e skycalc_ipy
 pip install -e Pyckles
 pip install -e AnisoCADO
+pip install -e astar-utils
 
 
 # Run the tests.
+pushd astar-utils
+python -m pytest
+popd
+
 pushd Pyckles
 python -m pytest
 popd
@@ -106,6 +116,12 @@ popd
 pushd ScopeSim
 python -m pytest
 bash ./runnotebooks.sh
+popd
+
+pushd scopesim-targets
+python -m pytest
+# The notebooks find the irdb via link_irdb(), i.e. next to the ScopeSim clone.
+python -m pytest docs --notebooks
 popd
 
 pushd irdb
