@@ -46,6 +46,15 @@ jobs:
         # run: poetry run main_script  # doesn't work, with nonsensical message -.-
         run: poetry run bash bin/download_scopesim_data.sh
 
+      # pip only replaces an installed version if the version number changed, so
+      # any new data needs a new (date-based) version to reach existing installs.
+      - name: Bump version if there is new data
+        if: github.event_name != 'pull_request'
+        run: |
+          if [[ -n "$(git status --porcelain -- scopesim_data/data)" ]]; then
+            poetry version "$(date -u +%Y.%-m.%-d)"
+          fi
+
       # Create a PR with the changes from the above script, if any.
       - name: Create Pull Request
         if: github.event_name != 'pull_request'
